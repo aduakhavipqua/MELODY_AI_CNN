@@ -1,270 +1,763 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Melody AI CNN — Demo Phân Loại & Tìm Nhạc</title>
+  <title>Melody AI CNN — Phân Loại &amp; Tìm Nhạc Tương Đồng</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("melody_theme");
+        if (saved === "dark" || saved === "light") {
+          document.documentElement.setAttribute("data-theme", saved);
+        }
+      } catch (e) {}
+    })();
+  </script>
   <style>
     :root {
-      --bg: #0b1020;
-      --panel: #131b31;
-      --panel-2: #192440;
-      --border: #273558;
-      --text: #eef2ff;
-      --muted: #98a6c9;
-      --accent: #6366f1;
-      --accent-2: #22d3ee;
-      --ok: #34d399;
-      --warn: #fbbf24;
-      --err: #fb7185;
+      color-scheme: light;
+      --bg: #f4f7fb;
+      --bg-grad-1: rgba(99, 102, 241, 0.09);
+      --bg-grad-2: rgba(14, 165, 233, 0.11);
+      --bg-grad-3: rgba(165, 180, 252, 0.10);
+      --panel: #ffffff;
+      --panel-soft: #f8fafc;
+      --track: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-soft: #334155;
+      --muted: #64748b;
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --accent-soft: #eef2ff;
+      --accent-border: #c7d2fe;
+      --accent-badge-border: #e0e7ff;
+      --accent-2: #0ea5e9;
+      --accent-2-hover: #0284c7;
+      --accent-2-soft: #e0f2fe;
+      --accent-2-border: #bae6fd;
+      --accent-2-text: #0369a1;
+      --ok: #059669;
+      --ok-bg: #ecfdf5;
+      --ok-border: #a7f3d0;
+      --warn: #b45309;
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --err: #be123c;
+      --err-bg: #fff1f2;
+      --err-border: #fecdd3;
+      --drop-bg: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+      --drop-hover-bg: #f0f9ff;
+      --wave-bg: #f8fafc;
+      --wave-idle: #cbd5e1;
+      --wave-a: #4f46e5;
+      --wave-b: #0ea5e9;
+      --wave-rec-a: #e11d48;
+      --wave-rec-b: #fb7185;
+      --shadow-card: 0 10px 28px -10px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.03);
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-brand: 0 8px 20px -6px rgba(79, 70, 229, 0.45);
+      --shadow-btn: 0 8px 18px -6px rgba(79, 70, 229, 0.42);
     }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0b1120;
+      --bg-grad-1: rgba(99, 102, 241, 0.16);
+      --bg-grad-2: rgba(14, 165, 233, 0.13);
+      --bg-grad-3: rgba(56, 189, 248, 0.06);
+      --panel: #131c31;
+      --panel-soft: #18233c;
+      --track: #0f172a;
+      --border: #253352;
+      --border-strong: #36486e;
+      --text: #f1f5f9;
+      --text-soft: #cbd5e1;
+      --muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-hover: #818cf8;
+      --accent-soft: rgba(99, 102, 241, 0.16);
+      --accent-border: rgba(129, 140, 248, 0.38);
+      --accent-badge-border: rgba(129, 140, 248, 0.3);
+      --accent-2: #38bdf8;
+      --accent-2-hover: #0ea5e9;
+      --accent-2-soft: rgba(56, 189, 248, 0.14);
+      --accent-2-border: rgba(56, 189, 248, 0.34);
+      --accent-2-text: #7dd3fc;
+      --ok: #34d399;
+      --ok-bg: rgba(16, 185, 129, 0.14);
+      --ok-border: rgba(52, 211, 153, 0.32);
+      --warn: #fcd34d;
+      --warn-bg: rgba(245, 158, 11, 0.12);
+      --warn-border: rgba(251, 191, 36, 0.32);
+      --err: #fda4af;
+      --err-bg: rgba(244, 63, 94, 0.14);
+      --err-border: rgba(251, 113, 133, 0.34);
+      --drop-bg: linear-gradient(180deg, rgba(24, 35, 60, 0.72) 0%, rgba(15, 23, 42, 0.72) 100%);
+      --drop-hover-bg: rgba(56, 189, 248, 0.08);
+      --wave-bg: #0f172a;
+      --wave-idle: #334155;
+      --wave-a: #818cf8;
+      --wave-b: #38bdf8;
+      --wave-rec-a: #fb7185;
+      --wave-rec-b: #f43f5e;
+      --shadow-card: 0 14px 34px -10px rgba(0, 0, 0, 0.45), 0 2px 8px rgba(0, 0, 0, 0.28);
+      --shadow-sm: 0 1px 4px rgba(0, 0, 0, 0.35);
+      --shadow-brand: 0 8px 22px -6px rgba(99, 102, 241, 0.52);
+      --shadow-btn: 0 8px 20px -6px rgba(79, 70, 229, 0.48);
+    }
+
     * { box-sizing: border-box; }
+
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at top right, #1d2852 0%, var(--bg) 52%);
+      font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       color: var(--text);
       min-height: 100vh;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 12% 8%, var(--bg-grad-1) 0%, transparent 42%),
+        radial-gradient(circle at 88% 4%, var(--bg-grad-2) 0%, transparent 40%),
+        radial-gradient(circle at 50% 100%, var(--bg-grad-3) 0%, transparent 48%);
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.22s ease, color 0.22s ease;
     }
+
+    .icon {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+      display: inline-block;
+      vertical-align: middle;
+    }
+    .icon-sm { width: 15px; height: 15px; }
+    .icon-lg { width: 22px; height: 22px; }
+
     .wrap {
       max-width: 1080px;
       margin: 0 auto;
-      padding: 28px 18px 48px;
+      padding: 30px 20px 52px;
     }
+
+    /* Header */
     header {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 14px;
       margin-bottom: 24px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .brand-mark {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
+      color: #fff;
+      box-shadow: var(--shadow-brand);
+      flex-shrink: 0;
     }
     .brand h1 {
       margin: 0;
-      font-size: 1.65rem;
-      letter-spacing: -0.02em;
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--text);
     }
     .brand p {
-      margin: 4px 0 0;
+      margin: 3px 0 0;
       color: var(--muted);
-      font-size: 0.92rem;
+      font-size: 0.9rem;
     }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
     .status-pill {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 9px;
       padding: 8px 14px;
       border-radius: 999px;
       background: var(--panel);
       border: 1px solid var(--border);
-      font-size: 0.85rem;
-      color: var(--muted);
+      box-shadow: var(--shadow-sm);
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: var(--text-soft);
+      transition: background-color 0.2s ease, border-color 0.2s ease;
     }
+    .theme-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 13px;
+      border-radius: 999px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      color: var(--text-soft);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .theme-toggle:hover {
+      border-color: var(--border-strong);
+      background: var(--panel-soft);
+      color: var(--text);
+    }
+    .theme-toggle:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
     .dot {
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background: var(--warn);
+      background: #f59e0b;
+      flex-shrink: 0;
     }
-    .dot.ok { background: var(--ok); }
-    .dot.err { background: var(--err); }
+    .dot.ok {
+      background: var(--ok);
+      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.18);
+      animation: pulse-ok 2.2s ease-in-out infinite;
+    }
+    .dot.err {
+      background: var(--err);
+      box-shadow: 0 0 0 3px rgba(190, 18, 60, 0.18);
+    }
+    @keyframes pulse-ok {
+      0%, 100% { box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.18); }
+      50% { box-shadow: 0 0 0 6px rgba(5, 150, 105, 0.06); }
+    }
+
+    /* Main 2-column grid */
     .grid {
       display: grid;
       grid-template-columns: 1fr 1.15fr;
-      gap: 18px;
+      gap: 20px;
       align-items: start;
     }
     @media (max-width: 840px) {
       .grid { grid-template-columns: 1fr; }
     }
+
     .card {
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.24);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: var(--shadow-card);
+      transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .card-head-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      background: var(--accent-soft);
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+    .card-head-icon.sky {
+      background: var(--accent-2-soft);
+      color: var(--accent-2-text);
     }
     .card h2 {
-      margin: 0 0 14px;
-      font-size: 1.05rem;
+      margin: 0;
+      font-size: 1.04rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
     }
+
     .label {
-      display: block;
-      font-size: 0.82rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.76rem;
       color: var(--muted);
       margin-bottom: 8px;
-      font-weight: 600;
+      font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.05em;
     }
+
+    /* Mode segmented tabs */
     .tabs {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 12px;
+      background: var(--track);
+      border: 1px solid var(--border);
       margin-bottom: 16px;
     }
     .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
       padding: 9px 10px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--panel-2);
+      border-radius: 9px;
+      border: 1px solid transparent;
+      background: transparent;
       color: var(--muted);
-      font-size: 0.88rem;
-      cursor: pointer;
-      transition: 0.15s ease;
-    }
-    .tab-btn.active {
-      background: linear-gradient(135deg, var(--accent), #4f46e5);
-      color: #fff;
-      border-color: transparent;
+      font-size: 0.87rem;
       font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
     }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active {
+      background: var(--panel);
+      color: var(--accent);
+      border-color: var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
     .row-2 {
       display: grid;
-      grid-template-columns: 1.4fr 0.6fr;
-      gap: 10px;
+      grid-template-columns: 1.38fr 0.62fr;
+      gap: 12px;
       margin-bottom: 16px;
     }
+    @media (max-width: 480px) {
+      .row-2 { grid-template-columns: 1fr; }
+    }
+
     select {
       width: 100%;
       padding: 10px 12px;
       border-radius: 10px;
-      background: var(--panel-2);
+      background: var(--panel-soft);
       border: 1px solid var(--border);
       color: var(--text);
-      font-size: 0.92rem;
+      font-size: 0.9rem;
+      font-weight: 500;
+      outline: none;
+      cursor: pointer;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.2s ease;
     }
+    select:hover { border-color: var(--border-strong); }
+    select:focus {
+      border-color: var(--accent);
+      background: var(--panel);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.16);
+    }
+
+    /* Dropzone */
     .dropzone {
-      border: 2px dashed var(--border);
-      border-radius: 12px;
-      padding: 20px 14px;
+      border: 1.5px dashed var(--border-strong);
+      border-radius: 14px;
+      padding: 22px 16px;
       text-align: center;
       cursor: pointer;
-      background: rgba(25, 36, 64, 0.55);
-      transition: 0.15s ease;
-      margin-bottom: 12px;
+      background: var(--drop-bg);
+      transition: all 0.18s ease;
+      margin-bottom: 14px;
+    }
+    .dropzone:hover {
+      border-color: var(--accent-2);
+      background: var(--drop-hover-bg);
     }
     .dropzone.drag {
-      border-color: var(--accent-2);
-      background: rgba(34, 211, 238, 0.08);
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      transform: translateY(-1px);
     }
-    .dropzone strong { color: var(--text); }
+    .drop-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      margin: 0 auto 10px;
+      display: grid;
+      place-items: center;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--accent);
+      box-shadow: var(--shadow-sm);
+    }
+    .dropzone strong {
+      display: block;
+      font-size: 0.93rem;
+      color: var(--text);
+      font-weight: 600;
+    }
     .dropzone span {
       display: block;
       margin-top: 4px;
-      font-size: 0.82rem;
+      font-size: 0.81rem;
       color: var(--muted);
     }
+
+    /* Mic controls */
     .mic-bar {
       display: flex;
       align-items: center;
-      gap: 10px;
-      margin-bottom: 14px;
+      gap: 12px;
+      margin-bottom: 12px;
     }
     .btn {
-      padding: 10px 14px;
-      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 15px;
+      border-radius: 11px;
       border: 1px solid var(--border);
-      background: var(--panel-2);
-      color: var(--text);
+      background: var(--panel);
+      color: var(--text-soft);
       font-weight: 600;
-      font-size: 0.9rem;
+      font-size: 0.89rem;
       cursor: pointer;
-      transition: 0.15s ease;
+      transition: all 0.16s ease;
+      box-shadow: var(--shadow-sm);
     }
-    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn:hover:not(:disabled) {
+      border-color: var(--border-strong);
+      background: var(--panel-soft);
+      color: var(--text);
+    }
+    .btn:disabled { opacity: 0.52; cursor: not-allowed; }
+
     .btn-rec.recording {
-      background: #be123c;
-      border-color: #fb7185;
-      color: #fff;
+      background: var(--err-bg);
+      border-color: var(--err-border);
+      color: var(--err);
+      animation: pulse-rec 1.6s ease-in-out infinite;
     }
-    .btn-primary {
-      width: 100%;
-      padding: 12px;
-      border: none;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #081020;
-      font-weight: 700;
-      font-size: 0.96rem;
+    @keyframes pulse-rec {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.24); }
+      50% { box-shadow: 0 0 0 6px rgba(225, 29, 72, 0.05); }
     }
+
     .timer {
       font-variant-numeric: tabular-nums;
-      font-size: 0.9rem;
-      color: var(--muted);
-    }
-    .file-info {
       font-size: 0.86rem;
-      color: var(--accent-2);
+      font-weight: 600;
+      color: var(--muted);
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: var(--track);
+      border: 1px solid var(--border);
+    }
+
+    .file-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--accent-2-soft);
+      border: 1px solid var(--accent-2-border);
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: var(--accent-2-text);
       margin: 6px 0 10px;
       word-break: break-all;
     }
-    audio { width: 100%; margin: 6px 0 14px; height: 36px; }
-    .hidden { display: none; }
-    .alert {
-      padding: 11px 14px;
+
+    /* Waveform Visualizer */
+    .wave-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--wave-bg);
+      padding: 10px 12px 9px;
+      margin: 8px 0 12px;
+      transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .wave-box.recording {
+      border-color: var(--err-border);
+      box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.1);
+    }
+    .wave-box.playing {
+      border-color: var(--accent-2-border);
+      box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.12);
+    }
+    .wave-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .wave-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+    .wave-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .wave-badge::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--wave-idle);
+    }
+    .wave-box.recording .wave-badge {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+      color: var(--err);
+    }
+    .wave-box.recording .wave-badge::before {
+      background: var(--wave-rec-a);
+    }
+    .wave-box.playing .wave-badge {
+      background: var(--accent-2-soft);
+      border-color: var(--accent-2-border);
+      color: var(--accent-2-text);
+    }
+    .wave-box.playing .wave-badge::before {
+      background: var(--accent-2);
+    }
+    #waveCanvas {
+      display: block;
+      width: 100%;
+      height: 64px;
+    }
+
+    audio {
+      width: 100%;
+      margin: 2px 0 14px;
+      height: 36px;
       border-radius: 10px;
-      font-size: 0.88rem;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.95rem;
+      box-shadow: var(--shadow-btn);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, var(--accent-hover) 0%, var(--accent-2-hover) 100%);
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    .spin { animation: spin 0.9s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .hidden { display: none !important; }
+
+    /* Alerts */
+    .alert {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 0.87rem;
       margin-bottom: 14px;
-      line-height: 1.45;
+      line-height: 1.48;
     }
     .alert-err {
-      background: rgba(251, 113, 133, 0.12);
-      border: 1px solid rgba(251, 113, 133, 0.4);
-      color: #fecdd3;
+      background: var(--err-bg);
+      border: 1px solid var(--err-border);
+      color: var(--err);
     }
     .alert-warn {
-      background: rgba(251, 191, 36, 0.12);
-      border: 1px solid rgba(251, 191, 36, 0.4);
-      color: #fde68a;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn);
     }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: 46px 20px;
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.6;
+      background: var(--panel-soft);
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+    }
+    .empty-icon {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 14px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--accent-2);
+      box-shadow: var(--shadow-sm);
+    }
+    .empty-state strong { color: var(--text-soft); }
+
+    /* Hero prediction */
     .hero-pred {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      padding: 14px 16px;
+      gap: 12px;
+      padding: 15px 16px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--accent-soft) 0%, var(--accent-2-soft) 100%);
+      border: 1px solid var(--accent-border);
+      margin-bottom: 20px;
+    }
+    .hero-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .hero-badge {
+      width: 44px;
+      height: 44px;
       border-radius: 12px;
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      margin-bottom: 18px;
+      display: grid;
+      place-items: center;
+      background: var(--panel);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+      box-shadow: var(--shadow-sm);
     }
     .genre-name {
-      font-size: 1.45rem;
+      font-size: 1.42rem;
       font-weight: 800;
       text-transform: capitalize;
-      color: var(--accent-2);
+      color: var(--text);
+      letter-spacing: -0.02em;
     }
     .meta-small {
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       color: var(--muted);
+      font-weight: 500;
     }
-    .bars { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
-    .bar-row { display: flex; flex-direction: column; gap: 4px; }
+    .hero-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 5px;
+    }
+    .conf-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--panel);
+      border: 1px solid var(--accent-2-border);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--accent-2-text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Probability bars */
+    .bars {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      margin-bottom: 22px;
+    }
+    .bar-row {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
     .bar-head {
       display: flex;
       justify-content: space-between;
-      font-size: 0.88rem;
+      font-size: 0.87rem;
+      font-weight: 600;
       text-transform: capitalize;
+      color: var(--text-soft);
+      font-variant-numeric: tabular-nums;
     }
     .bar-track {
       height: 10px;
       border-radius: 999px;
-      background: #0c1224;
+      background: var(--track);
       overflow: hidden;
+      border: 1px solid var(--border);
     }
     .bar-fill {
       height: 100%;
       border-radius: 999px;
-      background: linear-gradient(90deg, var(--accent), var(--accent-2));
-      transition: width 0.35s ease;
+      background: linear-gradient(90deg, var(--accent) 0%, var(--accent-2) 100%);
+      transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .song-list { display: flex; flex-direction: column; gap: 10px; }
+    .bar-fill.secondary {
+      background: linear-gradient(90deg, #818cf8 0%, #38bdf8 100%);
+      opacity: 0.82;
+    }
+    .bar-fill.tertiary {
+      background: #94a3b8;
+      opacity: 0.65;
+    }
+
+    /* Similar songs */
+    .song-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
     .song-item {
       padding: 12px 14px;
-      border-radius: 12px;
-      background: var(--panel-2);
+      border-radius: 13px;
+      background: var(--panel-soft);
       border: 1px solid var(--border);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+    .song-item:hover {
+      border-color: var(--border-strong);
+      background: var(--panel);
+      box-shadow: var(--shadow-sm);
+    }
+    .song-item audio {
+      margin: 10px 0 0;
+      height: 34px;
     }
     .song-top {
       display: flex;
@@ -272,34 +765,81 @@
       justify-content: space-between;
       gap: 10px;
     }
-    .song-title { font-weight: 600; font-size: 0.94rem; }
+    .song-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .rank-chip {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--text-soft);
+      flex-shrink: 0;
+    }
+    .rank-chip.top1 {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+    .song-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .song-title {
+      font-weight: 600;
+      font-size: 0.92rem;
+      color: var(--text);
+      overflow-wrap: anywhere;
+    }
     .badge {
-      display: inline-block;
-      margin-left: 6px;
-      padding: 2px 8px;
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
       border-radius: 999px;
       font-size: 0.74rem;
+      font-weight: 600;
       text-transform: capitalize;
-      background: rgba(99, 102, 241, 0.22);
-      color: #c7d2fe;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-badge-border);
     }
     .score-box {
-      text-align: right;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 8px;
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
       font-variant-numeric: tabular-nums;
-      font-size: 0.86rem;
+      font-size: 0.8rem;
+      font-weight: 700;
       color: var(--ok);
       white-space: nowrap;
+      flex-shrink: 0;
     }
-    .empty-state {
-      text-align: center;
-      padding: 46px 16px;
-      color: var(--muted);
-      font-size: 0.93rem;
-      line-height: 1.6;
-    }
+
     .note-foot {
-      margin-top: 10px;
-      font-size: 0.8rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--track);
+      font-size: 0.79rem;
       color: var(--muted);
       line-height: 1.45;
     }
@@ -309,29 +849,87 @@
   <div class="wrap">
     <header>
       <div class="brand">
-        <h1>Melody AI CNN</h1>
-        <p>Phân loại thể loại nhạc &amp; tìm bài tương đồng theo âm sắc/phổ (AudioCNN)</p>
+        <div class="brand-mark" aria-hidden="true">
+          <svg class="icon icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 10v3" />
+            <path d="M6 6v11" />
+            <path d="M10 3v18" />
+            <path d="M14 8v7" />
+            <path d="M18 5v13" />
+            <path d="M22 10v3" />
+          </svg>
+        </div>
+        <div>
+          <h1>Melody AI CNN</h1>
+          <p>Phân loại thể loại nhạc &amp; tìm bài tương đồng theo âm sắc/phổ (AudioCNN)</p>
+        </div>
       </div>
-      <div class="status-pill" id="statusPill">
-        <span class="dot" id="statusDot"></span>
-        <span id="statusText">Đang kết nối backend...</span>
+
+      <div class="header-actions">
+        <div class="status-pill" id="statusPill">
+          <span class="dot" id="statusDot"></span>
+          <span id="statusText">Đang kết nối backend...</span>
+        </div>
+        <button type="button" class="theme-toggle" id="themeToggle" aria-label="Chuyển giao diện sáng hoặc tối" aria-pressed="false"></button>
       </div>
     </header>
 
     <div class="grid">
+      <!-- Cột trái: Đầu vào âm thanh -->
       <section class="card">
-        <h2>Đầu vào âm thanh</h2>
+        <div class="card-head">
+          <div class="card-head-icon" aria-hidden="true">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 18V5l12-2v13" />
+              <circle cx="6" cy="18" r="3" />
+              <circle cx="18" cy="16" r="3" />
+            </svg>
+          </div>
+          <h2>Đầu vào âm thanh</h2>
+        </div>
 
-        <span class="label">Chế độ tìm kiếm</span>
+        <span class="label">
+          <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 2 7 12 12 22 7 12 2" />
+            <polyline points="2 17 12 22 22 17" />
+            <polyline points="2 12 12 17 22 12" />
+          </svg>
+          Chế độ tìm kiếm
+        </span>
         <div class="tabs" id="modeTabs">
-          <button type="button" class="tab-btn active" data-mode="audio">Âm thanh</button>
-          <button type="button" class="tab-btn" data-mode="melody">Giai điệu</button>
-          <button type="button" class="tab-btn" data-mode="lyrics">Lời bài hát</button>
+          <button type="button" class="tab-btn active" data-mode="audio">
+            <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 10v3" /><path d="M6 6v11" /><path d="M10 3v18" /><path d="M14 8v7" /><path d="M18 5v13" /><path d="M22 10v3" />
+            </svg>
+            Âm thanh
+          </button>
+          <button type="button" class="tab-btn" data-mode="melody">
+            <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 18V5l12-2v13" />
+              <circle cx="6" cy="18" r="3" />
+              <circle cx="18" cy="16" r="3" />
+            </svg>
+            Giai điệu
+          </button>
+          <button type="button" class="tab-btn" data-mode="lyrics">
+            <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17 6.1H3" />
+              <path d="M21 12.1H3" />
+              <path d="M15.1 18H3" />
+            </svg>
+            Lời bài hát
+          </button>
         </div>
 
         <div class="row-2">
           <div>
-            <span class="label">Đoạn phân tích</span>
+            <span class="label">
+              <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10" />
+                <polyline points="12 6 12 12 16 14" />
+              </svg>
+              Đoạn phân tích
+            </span>
             <select id="windowSelect">
               <option value="full">Toàn đoạn (khuyến nghị)</option>
               <option value="mid10">10 giây giữa</option>
@@ -339,7 +937,17 @@
             </select>
           </div>
           <div>
-            <span class="label">Số gợi ý</span>
+            <span class="label">
+              <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="8" y1="6" x2="21" y2="6" />
+                <line x1="8" y1="12" x2="21" y2="12" />
+                <line x1="8" y1="18" x2="21" y2="18" />
+                <line x1="3" y1="6" x2="3.01" y2="6" />
+                <line x1="3" y1="12" x2="3.01" y2="12" />
+                <line x1="3" y1="18" x2="3.01" y2="18" />
+              </svg>
+              Số gợi ý
+            </span>
             <select id="topKSelect">
               <option value="5" selected>Top 5</option>
               <option value="8">Top 8</option>
@@ -348,61 +956,162 @@
           </div>
         </div>
 
-        <span class="label">Tải tệp nhạc lên</span>
+        <span class="label">
+          <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="17 8 12 3 7 8" />
+            <line x1="12" y1="3" x2="12" y2="15" />
+          </svg>
+          Tải tệp nhạc lên
+        </span>
         <div class="dropzone" id="dropzone">
+          <div class="drop-icon" aria-hidden="true">
+            <svg class="icon icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 14.9A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242" />
+              <path d="M12 12v9" />
+              <path d="m16 16-4-4-4 4" />
+            </svg>
+          </div>
           <strong>Nhấn để chọn tệp hoặc kéo thả vào đây</strong>
           <span>Hỗ trợ .wav, .mp3, .flac, .ogg, .m4a, .webm (tối đa 25 MB)</span>
           <input type="file" id="fileInput" accept=".wav,.mp3,.flac,.ogg,.m4a,.webm,audio/*" hidden />
         </div>
 
-        <span class="label">Hoặc ghi âm trực tiếp qua micro</span>
+        <span class="label">
+          <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+            <line x1="12" y1="19" x2="12" y2="22" />
+          </svg>
+          Hoặc ghi âm trực tiếp qua micro
+        </span>
         <div class="mic-bar">
-          <button type="button" class="btn btn-rec" id="recBtn">Bắt đầu ghi âm</button>
+          <button type="button" class="btn btn-rec" id="recBtn"></button>
           <span class="timer" id="recTimer">00:00</span>
         </div>
 
-        <div class="file-info hidden" id="fileInfo"></div>
+        <div class="wave-box" id="waveBox">
+          <div class="wave-head">
+            <span class="wave-title">
+              <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+              </svg>
+              Sóng âm trực tiếp
+            </span>
+            <span class="wave-badge" id="waveBadge">Sẵn sàng</span>
+          </div>
+          <canvas id="waveCanvas" aria-label="Biểu đồ sóng âm trực tiếp"></canvas>
+        </div>
+
+        <div class="file-info hidden" id="fileInfo">
+          <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z" />
+            <polyline points="14 2 14 8 20 8" />
+          </svg>
+          <span id="fileInfoText"></span>
+        </div>
         <audio id="previewAudio" class="hidden" controls></audio>
 
-        <button type="button" class="btn btn-primary" id="submitBtn" disabled>
-          Phân tích âm thanh
-        </button>
+        <button type="button" class="btn btn-primary" id="submitBtn" disabled></button>
       </section>
 
+      <!-- Cột phải: Kết quả phân tích -->
       <section class="card">
-        <h2>Kết quả phân tích</h2>
-        <div id="errorBox" class="alert alert-err hidden"></div>
-        <div id="modeNoteBox" class="alert alert-warn hidden"></div>
+        <div class="card-head">
+          <div class="card-head-icon sky" aria-hidden="true">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="20" x2="18" y2="10" />
+              <line x1="12" y1="20" x2="12" y2="4" />
+              <line x1="6" y1="20" x2="6" y2="14" />
+            </svg>
+          </div>
+          <h2>Kết quả phân tích</h2>
+        </div>
+
+        <div id="errorBox" class="alert alert-err hidden">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" y1="8" x2="12" y2="12" />
+            <line x1="12" y1="16" x2="12.01" y2="16" />
+          </svg>
+          <span id="errorText"></span>
+        </div>
+
+        <div id="modeNoteBox" class="alert alert-warn hidden">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" y1="16" x2="12" y2="12" />
+            <line x1="12" y1="8" x2="12.01" y2="8" />
+          </svg>
+          <span id="modeNoteText"></span>
+        </div>
 
         <div id="emptyState" class="empty-state">
+          <div class="empty-icon" aria-hidden="true">
+            <svg class="icon icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <circle cx="12" cy="12" r="3" />
+              <path d="M12 2a10 10 0 0 1 7.07 2.93" />
+            </svg>
+          </div>
           Chọn một tệp nhạc hoặc ghi âm vài giây ở khung bên trái, sau đó nhấn
           <strong>Phân tích âm thanh</strong> để xem thể loại dự đoán và danh sách bài tương tự.
         </div>
 
         <div id="resultPanel" class="hidden">
           <div class="hero-pred">
-            <div>
-              <div class="meta-small">Thể loại dự đoán</div>
-              <div class="genre-name" id="predGenre">-</div>
+            <div class="hero-left">
+              <div class="hero-badge" aria-hidden="true">
+                <svg class="icon icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+              </div>
+              <div>
+                <div class="meta-small">Thể loại dự đoán</div>
+                <div class="genre-name" id="predGenre">-</div>
+              </div>
             </div>
-            <div style="text-align: right;">
-              <div class="meta-small" id="predConf">Độ tin cậy: -</div>
+            <div class="hero-right">
+              <div class="conf-pill" id="predConf">Độ tin cậy: -</div>
               <div class="meta-small" id="predMeta">Độ trễ: -</div>
             </div>
           </div>
 
-          <span class="label">Top 3 thể loại (xác suất)</span>
+          <span class="label">
+            <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 3v18h18" />
+              <path d="M18 17V9" />
+              <path d="M13 17V5" />
+              <path d="M8 17v-3" />
+            </svg>
+            Top 3 thể loại (xác suất)
+          </span>
           <div class="bars" id="barsContainer"></div>
 
-          <span class="label">Bài hát tương đồng theo âm sắc/phổ (Cosine)</span>
+          <span class="label">
+            <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+              <path d="M19 3v4" />
+              <path d="M21 5h-4" />
+            </svg>
+            Bài hát tương đồng theo âm sắc/phổ (Cosine)
+          </span>
           <div class="song-list" id="songList"></div>
 
-          <div class="note-foot" id="playbackNote"></div>
+          <div class="note-foot" id="playbackNoteWrap">
+            <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <line x1="12" y1="16" x2="12" y2="12" />
+              <line x1="12" y1="8" x2="12.01" y2="8" />
+            </svg>
+            <span id="playbackNote"></span>
+          </div>
         </div>
       </section>
     </div>
   </div>
 
-  <script src="/static/main.js"></script>
+  <script src="/static/main.js?v=4"></script>
 </body>
 </html>
