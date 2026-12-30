@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Melody AI CNN — Demo Phân Loại & Tìm Nhạc</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #131b31;
+      --panel-2: #192440;
+      --border: #273558;
+      --text: #eef2ff;
+      --muted: #98a6c9;
+      --accent: #6366f1;
+      --accent-2: #22d3ee;
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --err: #fb7185;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #1d2852 0%, var(--bg) 52%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 28px 18px 48px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.65rem;
+      letter-spacing: -0.02em;
+    }
+    .brand p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--warn);
+    }
+    .dot.ok { background: var(--ok); }
+    .dot.err { background: var(--err); }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 840px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.24);
+    }
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 1.05rem;
+    }
+    .label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--muted);
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--accent), #4f46e5);
+      color: #fff;
+      border-color: transparent;
+      font-weight: 600;
+    }
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1.4fr 0.6fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.92rem;
+    }
+    .dropzone {
+      border: 2px dashed var(--border);
+      border-radius: 12px;
+      padding: 20px 14px;
+      text-align: center;
+      cursor: pointer;
+      background: rgba(25, 36, 64, 0.55);
+      transition: 0.15s ease;
+      margin-bottom: 12px;
+    }
+    .dropzone.drag {
+      border-color: var(--accent-2);
+      background: rgba(34, 211, 238, 0.08);
+    }
+    .dropzone strong { color: var(--text); }
+    .dropzone span {
+      display: block;
+      margin-top: 4px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .mic-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .btn {
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-rec.recording {
+      background: #be123c;
+      border-color: #fb7185;
+      color: #fff;
+    }
+    .btn-primary {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #081020;
+      font-weight: 700;
+      font-size: 0.96rem;
+    }
+    .timer {
+      font-variant-numeric: tabular-nums;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    .file-info {
+      font-size: 0.86rem;
+      color: var(--accent-2);
+      margin: 6px 0 10px;
+      word-break: break-all;
+    }
+    audio { width: 100%; margin: 6px 0 14px; height: 36px; }
+    .hidden { display: none; }
+    .alert {
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      margin-bottom: 14px;
+      line-height: 1.45;
+    }
+    .alert-err {
+      background: rgba(251, 113, 133, 0.12);
+      border: 1px solid rgba(251, 113, 133, 0.4);
+      color: #fecdd3;
+    }
+    .alert-warn {
+      background: rgba(251, 191, 36, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      color: #fde68a;
+    }
+    .hero-pred {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+    .genre-name {
+      font-size: 1.45rem;
+      font-weight: 800;
+      text-transform: capitalize;
+      color: var(--accent-2);
+    }
+    .meta-small {
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+    .bars { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+    .bar-row { display: flex; flex-direction: column; gap: 4px; }
+    .bar-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      text-transform: capitalize;
+    }
+    .bar-track {
+      height: 10px;
+      border-radius: 999px;
+      background: #0c1224;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width 0.35s ease;
+    }
+    .song-list { display: flex; flex-direction: column; gap: 10px; }
+    .song-item {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+    }
+    .song-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .song-title { font-weight: 600; font-size: 0.94rem; }
+    .badge {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      text-transform: capitalize;
+      background: rgba(99, 102, 241, 0.22);
+      color: #c7d2fe;
+    }
+    .score-box {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      font-size: 0.86rem;
+      color: var(--ok);
+      white-space: nowrap;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 46px 16px;
+      color: var(--muted);
+      font-size: 0.93rem;
+      line-height: 1.6;
+    }
+    .note-foot {
+      margin-top: 10px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <h1>Melody AI CNN</h1>
+        <p>Phân loại thể loại nhạc &amp; tìm bài tương đồng theo âm sắc/phổ (AudioCNN)</p>
+      </div>
+      <div class="status-pill" id="statusPill">
+        <span class="dot" id="statusDot"></span>
+        <span id="statusText">Đang kết nối backend...</span>
+      </div>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <h2>Đầu vào âm thanh</h2>
+
+        <span class="label">Chế độ tìm kiếm</span>
+        <div class="tabs" id="modeTabs">
+          <button type="button" class="tab-btn active" data-mode="audio">Âm thanh</button>
+          <button type="button" class="tab-btn" data-mode="melody">Giai điệu</button>
+          <button type="button" class="tab-btn" data-mode="lyrics">Lời bài hát</button>
+        </div>
+
+        <div class="row-2">
+          <div>
+            <span class="label">Đoạn phân tích</span>
+            <select id="windowSelect">
+              <option value="full">Toàn đoạn (khuyến nghị)</option>
+              <option value="mid10">10 giây giữa</option>
+              <option value="mid3">3 giây giữa</option>
+            </select>
+          </div>
+          <div>
+            <span class="label">Số gợi ý</span>
+            <select id="topKSelect">
+              <option value="5" selected>Top 5</option>
+              <option value="8">Top 8</option>
+              <option value="10">Top 10</option>
+            </select>
+          </div>
+        </div>
+
+        <span class="label">Tải tệp nhạc lên</span>
+        <div class="dropzone" id="dropzone">
+          <strong>Nhấn để chọn tệp hoặc kéo thả vào đây</strong>
+          <span>Hỗ trợ .wav, .mp3, .flac, .ogg, .m4a, .webm (tối đa 25 MB)</span>
+          <input type="file" id="fileInput" accept=".wav,.mp3,.flac,.ogg,.m4a,.webm,audio/*" hidden />
+        </div>
+
+        <span class="label">Hoặc ghi âm trực tiếp qua micro</span>
+        <div class="mic-bar">
+          <button type="button" class="btn btn-rec" id="recBtn">Bắt đầu ghi âm</button>
+          <span class="timer" id="recTimer">00:00</span>
+        </div>
+
+        <div class="file-info hidden" id="fileInfo"></div>
+        <audio id="previewAudio" class="hidden" controls></audio>
+
+        <button type="button" class="btn btn-primary" id="submitBtn" disabled>
+          Phân tích âm thanh
+        </button>
+      </section>
+
+      <section class="card">
+        <h2>Kết quả phân tích</h2>
+        <div id="errorBox" class="alert alert-err hidden"></div>
+        <div id="modeNoteBox" class="alert alert-warn hidden"></div>
+
+        <div id="emptyState" class="empty-state">
+          Chọn một tệp nhạc hoặc ghi âm vài giây ở khung bên trái, sau đó nhấn
+          <strong>Phân tích âm thanh</strong> để xem thể loại dự đoán và danh sách bài tương tự.
+        </div>
+
+        <div id="resultPanel" class="hidden">
+          <div class="hero-pred">
+            <div>
+              <div class="meta-small">Thể loại dự đoán</div>
+              <div class="genre-name" id="predGenre">-</div>
+            </div>
+            <div style="text-align: right;">
+              <div class="meta-small" id="predConf">Độ tin cậy: -</div>
+              <div class="meta-small" id="predMeta">Độ trễ: -</div>
+            </div>
+          </div>
+
+          <span class="label">Top 3 thể loại (xác suất)</span>
+          <div class="bars" id="barsContainer"></div>
+
+          <span class="label">Bài hát tương đồng theo âm sắc/phổ (Cosine)</span>
+          <div class="song-list" id="songList"></div>
+
+          <div class="note-foot" id="playbackNote"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script src="/static/main.js"></script>
+</body>
+</html>

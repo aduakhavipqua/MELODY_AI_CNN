@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+*.pyc
+data/
+artifacts/mel_cache.npz
+artifacts/best_cnn_v1.pt
+model_adapter_old.py
+.env

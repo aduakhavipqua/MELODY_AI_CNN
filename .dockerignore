@@ -1,0 +1,11 @@
+.git
+.venv
+__pycache__
+*.pyc
+data/
+artifacts/mel_cache.npz
+artifacts/best_cnn_v1.pt
+model_adapter_old.py
+cnn_pipeline/train.py
+cnn_pipeline/dataset.py
+cnn_pipeline/build_index.py
